@@ -15,10 +15,10 @@ type RequestOptions = {
   query?: object
 }
 
-export async function apiRequest<T>(
+export async function apiRequestWithMeta<T, TMeta = object>(
   path: string,
   options: RequestOptions = {},
-): Promise<T> {
+): Promise<ApiResponse<T, TMeta>> {
   const url = new URL(`${API_URL}${path}`)
   const headers: Record<string, string> = {
     Accept: 'application/json',
@@ -47,11 +47,15 @@ export async function apiRequest<T>(
     body: options.body ? JSON.stringify(options.body) : undefined,
   })
 
-  if (response.status === 204) return undefined as T
-
-  const result = (await response.json().catch(() => null)) as ApiResponse<T> & {
-    errors?: { message?: string }[]
+  if (response.status === 204) {
+    return undefined as unknown as ApiResponse<T, TMeta>
   }
+
+  const result = (await response.json().catch(() => null)) as
+    | (ApiResponse<T, TMeta> & {
+    errors?: { message?: string }[]
+      })
+    | null
 
   if (!response.ok) {
     throw new Error(result?.errors?.[0]?.message ?? 'Something went wrong.')
@@ -60,6 +64,15 @@ export async function apiRequest<T>(
   if (!result || !('data' in result) || !('meta' in result)) {
     throw new Error('The API response has an unexpected format.')
   }
+
+  return result
+}
+
+export async function apiRequest<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  const result = await apiRequestWithMeta<T>(path, options)
 
   return result.data
 }

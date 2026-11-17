@@ -1,15 +1,22 @@
-import type { Venue, VenueInput, VenueQuery } from '../types'
-import { apiRequest } from './apiClient'
+import type { PaginationMeta, Venue, VenueInput, VenueQuery } from '../types'
+import { apiRequest, apiRequestWithMeta } from './apiClient'
 
 const venuesPath = '/holidaze/venues'
 
 export const venueService = {
   getVenues(query: VenueQuery = {}): Promise<Venue[]> {
-    return apiRequest<Venue[]>(venuesPath, { query })
+    return apiRequest<Venue[]>(venuesPath, { query, token: false })
+  },
+
+  getVenuePage(query: VenueQuery = {}) {
+    return apiRequestWithMeta<Venue[], PaginationMeta>(venuesPath, {
+      query,
+      token: false,
+    })
   },
 
   getVenue(id: string, query: VenueQuery = {}): Promise<Venue> {
-    return apiRequest<Venue>(`${venuesPath}/${id}`, { query })
+    return apiRequest<Venue>(`${venuesPath}/${id}`, { query, token: false })
   },
 
   createVenue(input: VenueInput): Promise<Venue> {
