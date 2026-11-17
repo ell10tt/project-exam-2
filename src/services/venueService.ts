@@ -15,6 +15,13 @@ export const venueService = {
     })
   },
 
+  searchVenuePage(search: string, query: VenueQuery = {}) {
+    return apiRequestWithMeta<Venue[], PaginationMeta>(`${venuesPath}/search`, {
+      query: { ...query, q: search },
+      token: false,
+    })
+  },
+
   getVenue(id: string, query: VenueQuery = {}): Promise<Venue> {
     return apiRequest<Venue>(`${venuesPath}/${id}`, { query, token: false })
   },

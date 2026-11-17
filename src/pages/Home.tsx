@@ -16,39 +16,46 @@ function Home() {
   const [guests, setGuests] = useState('')
   const [checkIn, setCheckIn] = useState('')
   const [checkOut, setCheckOut] = useState('')
+  const [activeSearch, setActiveSearch] = useState('')
   const [isLoading, setIsLoading] = useState(true)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [error, setError] = useState('')
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(true)
 
-  const loadVenuePage = useCallback(async (pageToLoad: number, replace = false) => {
-    if (!replace) {
-      setIsLoadingMore(true)
-    }
+  const loadVenuePage = useCallback(
+    async (pageToLoad: number, replace = false, searchTerm = '') => {
+      if (!replace) {
+        setIsLoadingMore(true)
+      }
 
-    try {
-      const response = await venueService.getVenuePage({
-        _owner: true,
-        limit: venuesPerPage,
-        page: pageToLoad,
-        sort: 'created',
-        sortOrder: 'desc',
-      })
+      try {
+        const query = {
+          _owner: true,
+          limit: venuesPerPage,
+          page: pageToLoad,
+          sort: 'created' as const,
+          sortOrder: 'desc' as const,
+        }
+        const response = searchTerm
+          ? await venueService.searchVenuePage(searchTerm, query)
+          : await venueService.getVenuePage(query)
 
-      setVenues((currentVenues) =>
-        replace ? response.data : [...currentVenues, ...response.data],
-      )
-      setError('')
-      setPage(pageToLoad)
-      setHasMore(!response.meta.isLastPage)
-    } catch {
-      setError('We could not load venues right now. Please try again.')
-    } finally {
-      setIsLoading(false)
-      setIsLoadingMore(false)
-    }
-  }, [])
+        setVenues((currentVenues) =>
+          replace ? response.data : [...currentVenues, ...response.data],
+        )
+        setError('')
+        setPage(pageToLoad)
+        setHasMore(!response.meta.isLastPage)
+      } catch {
+        setError('We could not load venues right now. Please try again.')
+      } finally {
+        setIsLoading(false)
+        setIsLoadingMore(false)
+      }
+    },
+    [],
+  )
 
   useEffect(() => {
     let isCurrent = true
@@ -84,17 +91,19 @@ function Home() {
     }
   }, [])
 
-  const filteredVenues = venues.filter((venue) => {
-    const venuePlace = `${venue.name} ${venue.location.city ?? ''} ${venue.location.country ?? ''}`
-    const matchesSearch = venuePlace.toLowerCase().includes(search.toLowerCase())
-    const hasEnoughSpace = !guests || venue.maxGuests >= Number(guests)
-
-    return matchesSearch && hasEnoughSpace
-  })
+  const filteredVenues = venues.filter(
+    (venue) => !guests || venue.maxGuests >= Number(guests),
+  )
 
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    document.querySelector('#venue-list')?.scrollIntoView({ behavior: 'smooth' })
+    const searchTerm = search.trim()
+    setActiveSearch(searchTerm)
+    setIsLoading(true)
+    void loadVenuePage(1, true, searchTerm)
+    document
+      .querySelector('#venue-list')
+      ?.scrollIntoView({ behavior: 'smooth' })
   }
 
   return (
@@ -160,7 +169,11 @@ function Home() {
               <option value="6">6 guests</option>
             </select>
           </label>
-          <Button className="w-full lg:w-auto" icon={Search01Icon} type="submit">
+          <Button
+            className="w-full lg:w-auto"
+            icon={Search01Icon}
+            type="submit"
+          >
             Search stays
           </Button>
         </form>
@@ -177,7 +190,8 @@ function Home() {
             </p>
           </div>
           <p className="text-sm text-text-secondary" role="status">
-            {filteredVenues.length} {filteredVenues.length === 1 ? 'stay' : 'stays'} shown
+            {filteredVenues.length}{' '}
+            {filteredVenues.length === 1 ? 'stay' : 'stays'} shown
           </p>
         </div>
 
@@ -190,7 +204,10 @@ function Home() {
         {error ? (
           <div className="mt-8 rounded-xl border border-feedback-error/30 bg-white p-6 text-center">
             <p className="text-sm text-feedback-error">{error}</p>
-            <Button className="mt-4" onClick={() => void loadVenuePage(1, true)}>
+            <Button
+              className="mt-4"
+              onClick={() => void loadVenuePage(1, true, activeSearch)}
+            >
               Try again
             </Button>
           </div>
@@ -238,7 +255,7 @@ function Home() {
               icon={ArrowDown01Icon}
               iconPosition="right"
               loading={isLoadingMore}
-              onClick={() => void loadVenuePage(page + 1)}
+              onClick={() => void loadVenuePage(page + 1, false, activeSearch)}
               variant="outline"
             >
               Load more stays
