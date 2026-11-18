@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
 
 const navigationItems = [
   { label: 'Explore', to: '/' },
@@ -6,6 +7,14 @@ const navigationItems = [
 ]
 
 function Header() {
+  const { isAuthenticated, logout } = useAuth()
+  const navigate = useNavigate()
+
+  function handleLogout() {
+    logout()
+    navigate('/')
+  }
+
   return (
     <header className="border-b border-border-default bg-surface-background">
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-5 sm:px-6">
@@ -42,12 +51,40 @@ function Header() {
           </ul>
         </nav>
 
-        <NavLink
-          className="rounded-lg border border-action-primary px-5 py-2 text-sm font-semibold text-action-primary transition-colors hover:bg-[#edf4ef]"
-          to="/profile"
-        >
-          Profile
-        </NavLink>
+        <div className="flex items-center gap-3">
+          {isAuthenticated ? (
+            <>
+              <NavLink
+                className="rounded-lg border border-action-primary px-5 py-2 text-sm font-semibold text-action-primary transition-colors hover:bg-[#edf4ef]"
+                to="/profile"
+              >
+                Profile
+              </NavLink>
+              <button
+                className="text-sm font-semibold text-action-primary hover:underline"
+                onClick={handleLogout}
+                type="button"
+              >
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <NavLink
+                className="text-sm font-semibold text-action-primary hover:underline"
+                to="/login"
+              >
+                Log in
+              </NavLink>
+              <NavLink
+                className="rounded-lg bg-action-primary px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1c3d36]"
+                to="/register"
+              >
+                Register
+              </NavLink>
+            </>
+          )}
+        </div>
       </div>
     </header>
   )

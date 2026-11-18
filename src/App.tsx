@@ -11,24 +11,30 @@ import Profile from './pages/Profile'
 import Register from './pages/Register'
 import VenueBookings from './pages/VenueBookings'
 import VenueDetails from './pages/VenueDetails'
+import { AuthProvider } from './context/AuthContext'
 
 function App() {
   return (
-    <Routes>
-      <Route element={<MainLayout />}>
-        <Route index element={<Home />} />
-        <Route path="venues/:id" element={<VenueDetails />} />
-        <Route path="login" element={<Login />} />
-        <Route path="register" element={<Register />} />
-        <Route path="bookings" element={<MyBookings />} />
-        <Route path="profile" element={<Profile />} />
-        <Route path="manager/venues" element={<MyVenues />} />
-        <Route path="manager/venues/new" element={<CreateVenue />} />
-        <Route path="manager/venues/:id/edit" element={<EditVenue />} />
-        <Route path="manager/venues/:id/bookings" element={<VenueBookings />} />
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
+    <AuthProvider>
+      <Routes>
+        <Route element={<MainLayout />}>
+          <Route index element={<Home />} />
+          <Route path="venues/:id" element={<VenueDetails />} />
+          <Route path="login" element={<Login />} />
+          <Route path="register" element={<Register />} />
+          <Route path="bookings" element={<MyBookings />} />
+          <Route path="profile" element={<Profile />} />
+          <Route path="manager/venues" element={<MyVenues />} />
+          <Route path="manager/venues/new" element={<CreateVenue />} />
+          <Route path="manager/venues/:id/edit" element={<EditVenue />} />
+          <Route
+            path="manager/venues/:id/bookings"
+            element={<VenueBookings />}
+          />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </AuthProvider>
   )
 }
 
