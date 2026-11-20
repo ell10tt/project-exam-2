@@ -1,6 +1,11 @@
 import { StarIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { useEffect, useMemo, useState } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Button from '../components/ui/Button'
 import Loader from '../components/ui/Loader'
@@ -52,6 +57,7 @@ function VenueDetails() {
   const [calendarMonth, setCalendarMonth] = useState(
     () => new Date(`${today}T00:00:00`),
   )
+  const [focusedDate, setFocusedDate] = useState('')
 
   useEffect(() => {
     let isCurrent = true
@@ -79,6 +85,14 @@ function VenueDetails() {
       isCurrent = false
     }
   }, [id])
+
+  useEffect(() => {
+    if (!focusedDate) return
+
+    document
+      .querySelector<HTMLButtonElement>(`[data-calendar-date="${focusedDate}"]`)
+      ?.focus()
+  }, [calendarMonth, focusedDate])
 
   const calendarCells = useMemo(() => {
     const firstDay = new Date(
@@ -173,6 +187,9 @@ function VenueDetails() {
     month: 'long',
     year: 'numeric',
   })
+  const firstAvailableMonth = new Date(`${today}T00:00:00`)
+  firstAvailableMonth.setDate(1)
+  const canShowPreviousMonth = calendarMonth > firstAvailableMonth
 
   function getCalendarDate(day: number) {
     return formatDateInput(
@@ -191,8 +208,24 @@ function VenueDetails() {
     })
   }
 
+  function isUnavailableDate(date: string) {
+    return date < today || isBookedDate(date)
+  }
+
+  function hasBookedDateInRange(startDate: string, endDate: string) {
+    const start = new Date(`${startDate}T00:00:00`).getTime()
+    const end = new Date(`${endDate}T00:00:00`).getTime()
+
+    return (venue?.bookings ?? []).some((booking) => {
+      const bookingStart = new Date(booking.dateFrom).getTime()
+      const bookingEnd = new Date(booking.dateTo).getTime()
+
+      return start < bookingEnd && end > bookingStart
+    })
+  }
+
   function selectDate(date: string) {
-    if (date < today) return
+    if (isUnavailableDate(date)) return
 
     setBookingMessage('')
     if (!checkIn || checkOut || date <= checkIn) {
@@ -201,7 +234,47 @@ function VenueDetails() {
       return
     }
 
+    if (hasBookedDateInRange(checkIn, date)) {
+      setBookingMessage('That date range includes a booked night.')
+      return
+    }
+
     setCheckOut(date)
+  }
+
+  function moveFocus(date: string, offset: number) {
+    const nextDate = new Date(`${date}T00:00:00`)
+
+    for (let index = 0; index < 366; index += 1) {
+      nextDate.setDate(nextDate.getDate() + offset)
+      const candidate = formatDateInput(nextDate)
+
+      if (!isUnavailableDate(candidate)) {
+        setCalendarMonth(
+          new Date(nextDate.getFullYear(), nextDate.getMonth(), 1),
+        )
+        setFocusedDate(candidate)
+        return
+      }
+    }
+  }
+
+  function handleDateKeyDown(
+    event: ReactKeyboardEvent<HTMLButtonElement>,
+    date: string,
+  ) {
+    const keyboardOffsets: Record<string, number> = {
+      ArrowDown: 7,
+      ArrowLeft: -1,
+      ArrowRight: 1,
+      ArrowUp: -7,
+    }
+    const offset = keyboardOffsets[event.key]
+
+    if (offset) {
+      event.preventDefault()
+      moveFocus(date, offset)
+    }
   }
 
   function renderGalleryTile(index: number, className: string) {
@@ -301,7 +374,9 @@ function VenueDetails() {
               <div className="flex gap-3 text-2xl text-action-primary">
                 <button
                   aria-label="Previous month"
+                  disabled={!canShowPreviousMonth}
                   onClick={() =>
+                    canShowPreviousMonth &&
                     setCalendarMonth(
                       (currentMonth) =>
                         new Date(
@@ -311,12 +386,14 @@ function VenueDetails() {
                         ),
                     )
                   }
+                  className="rounded p-1 transition-colors hover:bg-[#edf4ef] disabled:cursor-not-allowed disabled:opacity-30"
                   type="button"
                 >
                   ‹
                 </button>
                 <button
                   aria-label="Next month"
+                  className="rounded p-1 transition-colors hover:bg-[#edf4ef]"
                   onClick={() =>
                     setCalendarMonth(
                       (currentMonth) =>
@@ -346,20 +423,35 @@ function VenueDetails() {
                 const isSelected = date === checkIn || date === checkOut
                 const isBooked = isBookedDate(date)
                 const isPast = date < today
+                const isInSelectedRange =
+                  checkIn && checkOut && date > checkIn && date < checkOut
+                const isUnavailable = isPast || isBooked
 
                 return (
                   <button
-                    aria-label={date}
-                    className={`mx-auto flex size-9 items-center justify-center rounded-md transition-colors ${isSelected ? 'bg-action-primary text-white' : isBooked ? 'bg-sand text-text-secondary' : isPast ? 'text-text-secondary/40' : 'text-text-primary hover:bg-[#edf4ef]'}`}
-                    disabled={isPast}
+                    aria-label={`${date}${isBooked ? ', booked' : isPast ? ', unavailable' : ', available'}`}
+                    className={`mx-auto flex size-10 items-center justify-center rounded-md text-sm transition-colors sm:size-11 ${isSelected ? 'bg-action-primary text-white' : isInSelectedRange ? 'bg-[#dfece4] text-action-primary' : isBooked ? 'cursor-not-allowed bg-sand text-text-secondary line-through' : isPast ? 'cursor-not-allowed text-text-secondary/40' : 'text-text-primary hover:bg-[#edf4ef] focus-visible:bg-[#edf4ef]'}`}
+                    data-calendar-date={date}
+                    disabled={isUnavailable}
                     key={date}
                     onClick={() => selectDate(date)}
+                    onKeyDown={(event) => handleDateKeyDown(event, date)}
                     type="button"
                   >
                     {day}
                   </button>
                 )
               })}
+            </div>
+            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs text-text-secondary">
+              <span className="flex items-center gap-2">
+                <span className="size-3 rounded-sm bg-action-primary" />{' '}
+                Selected
+              </span>
+              <span className="flex items-center gap-2">
+                <span className="size-3 rounded-sm bg-sand" /> Booked
+              </span>
+              <span>Use arrow keys to move between available dates.</span>
             </div>
           </section>
         </div>

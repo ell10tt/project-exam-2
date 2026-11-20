@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/authContext'
 
 type LoginForm = {
   email: string

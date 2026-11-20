@@ -11,7 +11,7 @@ import Profile from './pages/Profile'
 import Register from './pages/Register'
 import VenueBookings from './pages/VenueBookings'
 import VenueDetails from './pages/VenueDetails'
-import { AuthProvider } from './context/AuthContext'
+import AuthProvider from './context/AuthProvider'
 
 function App() {
   return (
