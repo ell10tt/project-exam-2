@@ -9,6 +9,8 @@ import {
 import { Link, useParams } from 'react-router-dom'
 import Button from '../components/ui/Button'
 import Loader from '../components/ui/Loader'
+import { useAuth } from '../context/authContext'
+import { bookingService } from '../services/bookingService'
 import { venueService } from '../services/venueService'
 import type { Venue, VenueLocation, VenueMeta } from '../types'
 
@@ -45,6 +47,7 @@ function getNights(checkIn: string, checkOut: string) {
 
 function VenueDetails() {
   const { id } = useParams()
+  const { isAuthenticated } = useAuth()
   const [venue, setVenue] = useState<Venue | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
@@ -52,7 +55,15 @@ function VenueDetails() {
   const [checkIn, setCheckIn] = useState('')
   const [checkOut, setCheckOut] = useState('')
   const [guests, setGuests] = useState(1)
-  const [bookingMessage, setBookingMessage] = useState('')
+  const [bookingError, setBookingError] = useState('')
+  const [bookingConfirmation, setBookingConfirmation] = useState<{
+    bookingId: string
+    checkIn: string
+    checkOut: string
+    guests: number
+    total: number
+  } | null>(null)
+  const [isBooking, setIsBooking] = useState(false)
   const [today] = useState(() => new Date().toISOString().slice(0, 10))
   const [calendarMonth, setCalendarMonth] = useState(
     () => new Date(`${today}T00:00:00`),
@@ -227,7 +238,8 @@ function VenueDetails() {
   function selectDate(date: string) {
     if (isUnavailableDate(date)) return
 
-    setBookingMessage('')
+    setBookingError('')
+    setBookingConfirmation(null)
     if (!checkIn || checkOut || date <= checkIn) {
       setCheckIn(date)
       setCheckOut('')
@@ -235,11 +247,76 @@ function VenueDetails() {
     }
 
     if (hasBookedDateInRange(checkIn, date)) {
-      setBookingMessage('That date range includes a booked night.')
+      setBookingError('That date range includes a booked night.')
       return
     }
 
     setCheckOut(date)
+  }
+
+  async function refreshAvailability() {
+    if (!id) return
+
+    const updatedVenue = await venueService.getVenue(id, {
+      _bookings: true,
+      _owner: true,
+    })
+    setVenue(updatedVenue)
+  }
+
+  async function reserveStay() {
+    if (!venue) return
+
+    if (!isAuthenticated) {
+      setBookingError('Log in before reserving this stay.')
+      return
+    }
+    if (!checkIn || !checkOut || !hasValidDateRange || hasBookingConflict) {
+      setBookingError('Choose an available check-in and check-out date.')
+      return
+    }
+    if (guests < 1 || guests > venue.maxGuests) {
+      setBookingError(`This stay accepts up to ${venue.maxGuests} guests.`)
+      return
+    }
+
+    setIsBooking(true)
+    setBookingError('')
+
+    try {
+      const booking = await bookingService.createBooking({
+        dateFrom: new Date(`${checkIn}T00:00:00`).toISOString(),
+        dateTo: new Date(`${checkOut}T00:00:00`).toISOString(),
+        guests,
+        venueId: venue.id,
+      })
+
+      setBookingConfirmation({
+        bookingId: booking.id,
+        checkIn,
+        checkOut,
+        guests,
+        total: venue.price * nights,
+      })
+      setCheckIn('')
+      setCheckOut('')
+
+      try {
+        await refreshAvailability()
+      } catch {
+        setBookingError(
+          'Booking confirmed, but availability could not refresh.',
+        )
+      }
+    } catch (error) {
+      setBookingError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to reserve these dates. Please try again.',
+      )
+    } finally {
+      setIsBooking(false)
+    }
   }
 
   function moveFocus(date: string, offset: number) {
@@ -488,6 +565,9 @@ function VenueDetails() {
               )}
             </select>
           </label>
+          <p className="mt-2 text-xs text-text-secondary">
+            Maximum {venue.maxGuests} guests
+          </p>
 
           <div
             className={`mt-5 rounded-md px-4 py-3 text-sm ${hasBookingConflict || (checkIn && checkOut && !hasValidDateRange) ? 'bg-[#fff1f1] text-feedback-error' : hasValidDateRange ? 'bg-[#edf4ef] text-action-primary' : 'bg-sand/50 text-text-secondary'}`}
@@ -497,31 +577,77 @@ function VenueDetails() {
           </div>
 
           {hasValidDateRange && !hasBookingConflict ? (
-            <div className="mt-5 border-t border-border-default pt-5 text-sm text-text-secondary">
+            <section
+              aria-label="Booking summary"
+              className="mt-5 border-t border-border-default pt-5 text-sm text-text-secondary"
+            >
+              <h2 className="font-semibold text-text-primary">
+                Booking summary
+              </h2>
               <div className="flex justify-between">
                 <span>
                   ${venue.price} × {nights} {nights === 1 ? 'night' : 'nights'}
                 </span>
                 <span>${venue.price * nights}</span>
               </div>
+              <div className="mt-3 flex justify-between">
+                <span>Guests</span>
+                <span>{guests}</span>
+              </div>
               <div className="mt-3 flex justify-between font-semibold text-text-primary">
                 <span>Total</span>
                 <span>${venue.price * nights}</span>
               </div>
-            </div>
+            </section>
           ) : null}
 
-          <Button
-            className="mt-6 w-full"
-            disabled={!hasValidDateRange || hasBookingConflict}
-            onClick={() =>
-              setBookingMessage('Booking is not submitted from this preview.')
-            }
-          >
-            Reserve
-          </Button>
+          {bookingError ? (
+            <p
+              className="mt-5 rounded-md bg-[#fff1f1] px-4 py-3 text-sm text-feedback-error"
+              role="alert"
+            >
+              {bookingError}
+            </p>
+          ) : null}
+
+          {bookingConfirmation ? (
+            <section
+              aria-live="polite"
+              className="mt-5 rounded-md bg-[#edf4ef] px-4 py-4 text-sm text-action-primary"
+            >
+              <h2 className="font-semibold">Booking confirmed</h2>
+              <p className="mt-1">
+                {formatShortDate(bookingConfirmation.checkIn)} –{' '}
+                {formatShortDate(bookingConfirmation.checkOut)} for{' '}
+                {bookingConfirmation.guests}{' '}
+                {bookingConfirmation.guests === 1 ? 'guest' : 'guests'}.
+              </p>
+              <p className="mt-1">Total: ${bookingConfirmation.total}</p>
+              <p className="mt-1 text-xs">
+                Reference: {bookingConfirmation.bookingId}
+              </p>
+            </section>
+          ) : null}
+
+          {isAuthenticated ? (
+            <Button
+              className="mt-6 w-full"
+              disabled={!hasValidDateRange || hasBookingConflict || isBooking}
+              loading={isBooking}
+              onClick={() => void reserveStay()}
+            >
+              Reserve
+            </Button>
+          ) : (
+            <Link
+              className="mt-6 inline-flex min-h-[42px] w-full items-center justify-center rounded-md bg-action-primary px-4 py-[11px] text-[13px] leading-5 font-semibold text-white transition-colors hover:bg-[#1c3d36]"
+              to="/login"
+            >
+              Log in to reserve
+            </Link>
+          )}
           <p className="mt-3 text-sm text-text-secondary">
-            {bookingMessage || 'You will not be charged yet.'}
+            You will not be charged yet.
           </p>
         </aside>
       </section>
