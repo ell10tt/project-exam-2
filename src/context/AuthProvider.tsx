@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { authService } from '../services/authService'
-import type { Profile } from '../types'
+import { profileService } from '../services/profileService'
+import type { Profile, UpdateProfileInput } from '../types'
 import { AuthContext, type AuthContextValue } from './authContext'
 
 function AuthProvider({ children }: { children: ReactNode }) {
@@ -25,6 +26,17 @@ function AuthProvider({ children }: { children: ReactNode }) {
         setProfile(null)
       },
       profile,
+      async updateProfile(input: UpdateProfileInput) {
+        if (!profile) {
+          throw new Error('You need to log in before updating your profile.')
+        }
+
+        const updatedProfile = await profileService.updateProfile(
+          profile.name,
+          input,
+        )
+        setProfile(updatedProfile)
+      },
     }),
     [profile],
   )

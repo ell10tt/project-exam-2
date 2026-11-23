@@ -1,5 +1,6 @@
 import type {
   Booking,
+  BookingQuery,
   Profile,
   ProfileQuery,
   UpdateProfileInput,
@@ -25,7 +26,10 @@ export const profileService = {
     return apiRequest<Venue[]>(`${profilesPath}/${name}/venues`)
   },
 
-  getProfileBookings(name: string): Promise<Booking[]> {
-    return apiRequest<Booking[]>(`${profilesPath}/${name}/bookings`)
+  getProfileBookings(
+    name: string,
+    query: BookingQuery = {},
+  ): Promise<Booking[]> {
+    return apiRequest<Booking[]>(`${profilesPath}/${name}/bookings`, { query })
   },
 }

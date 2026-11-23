@@ -1,5 +1,176 @@
+import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import Button from '../components/ui/Button'
+import Input from '../components/ui/Input'
+import { useAuth } from '../context/authContext'
+
+function getInitials(name: string) {
+  return name
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+}
+
 function Profile() {
-  return <h1 className="text-2xl font-semibold">Profile</h1>
+  const { isAuthenticated, profile, updateProfile } = useAuth()
+  const [avatarUrl, setAvatarUrl] = useState(profile?.avatar?.url || '')
+  const [avatarAlt, setAvatarAlt] = useState(profile?.avatar?.alt || '')
+  const [error, setError] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
+  const [success, setSuccess] = useState('')
+
+  if (!isAuthenticated || !profile) {
+    return (
+      <section className="mx-auto flex min-h-[55vh] max-w-lg flex-col items-center justify-center text-center">
+        <p className="text-sm font-semibold tracking-wide text-sage uppercase">
+          Your account
+        </p>
+        <h1 className="mt-3 font-display text-display-h2 text-text-primary">
+          Sign in to view your profile.
+        </h1>
+        <p className="mt-4 text-text-secondary">
+          You can manage your personal details after logging in.
+        </p>
+        <Link className="mt-7" to="/login">
+          <Button>Log in</Button>
+        </Link>
+      </section>
+    )
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError('')
+    setSuccess('')
+
+    if (!avatarUrl.trim()) {
+      setError('Add a direct link to an image before saving.')
+      return
+    }
+
+    try {
+      const avatar = new URL(avatarUrl.trim())
+
+      if (!['http:', 'https:'].includes(avatar.protocol)) {
+        throw new Error()
+      }
+    } catch {
+      setError('Use a valid http or https image URL.')
+      return
+    }
+
+    setIsSaving(true)
+
+    try {
+      await updateProfile({
+        avatar: {
+          alt: avatarAlt.trim() || 'Profile avatar',
+          url: avatarUrl.trim(),
+        },
+      })
+      setSuccess('Your avatar has been updated.')
+    } catch {
+      setError('We could not update your avatar. Please try again.')
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  return (
+    <div className="py-10 sm:py-14">
+      <section>
+        <h1 className="font-display text-display-h1 text-text-primary">
+          Your profile
+        </h1>
+        <p className="mt-3 text-lg text-text-secondary">
+          The details that travel with you.
+        </p>
+      </section>
+
+      <div className="mt-10 grid gap-7 lg:grid-cols-[minmax(280px,0.62fr)_minmax(0,1.5fr)]">
+        <aside className="flex min-h-[440px] flex-col items-center rounded-xl bg-action-primary px-6 py-12 text-center text-white">
+          {profile.avatar?.url ? (
+            <img
+              alt={profile.avatar.alt || `${profile.name}'s avatar`}
+              className="h-52 w-52 rounded-full object-cover"
+              src={profile.avatar.url}
+            />
+          ) : (
+            <div className="flex h-52 w-52 items-center justify-center rounded-full bg-sage font-display text-6xl">
+              {getInitials(profile.name)}
+            </div>
+          )}
+          <h2 className="mt-10 font-display text-display-h2">{profile.name}</h2>
+          <p className="mt-2 text-sm text-white/85">{profile.email}</p>
+          <span className="mt-9 rounded-full bg-surface-card px-4 py-1.5 text-xs font-semibold tracking-wide text-action-primary uppercase">
+            {profile.venueManager ? 'Venue manager' : 'Customer'}
+          </span>
+          <a className="mt-auto w-full" href="#avatar-settings">
+            <Button className="w-full" variant="secondary">
+              Change avatar
+            </Button>
+          </a>
+        </aside>
+
+        <form
+          className="rounded-xl border border-border-default bg-surface-card p-6 sm:p-9"
+          id="avatar-settings"
+          onSubmit={handleSubmit}
+        >
+          <h2 className="font-display text-display-h3 text-text-primary">
+            Personal information
+          </h2>
+          <div className="mt-8 grid gap-6 sm:grid-cols-2">
+            <Input disabled label="Full name" value={profile.name} />
+            <Input disabled label="Email" type="email" value={profile.email} />
+          </div>
+          <label className="mt-6 block text-sm font-medium text-text-primary">
+            Bio
+            <textarea
+              className="mt-1 min-h-20 w-full resize-none rounded-md border border-border-default bg-[#f0f1f0] px-3 py-3 text-sm text-text-secondary"
+              disabled
+              value={profile.bio || 'A little about you (optional)'}
+            />
+          </label>
+
+          <div className="mt-8 border-t border-border-default pt-7">
+            <Input
+              error={error}
+              helperText="Paste a direct link to an image."
+              label="Avatar URL"
+              name="avatar-url"
+              onChange={(event) => setAvatarUrl(event.target.value)}
+              placeholder="https://example.com/avatar.jpg"
+              type="url"
+              value={avatarUrl}
+            />
+            <div className="mt-5">
+              <Input
+                label="Image description"
+                name="avatar-alt"
+                onChange={(event) => setAvatarAlt(event.target.value)}
+                placeholder="A photo of you"
+                value={avatarAlt}
+              />
+            </div>
+          </div>
+
+          {success ? (
+            <p className="mt-5 text-sm font-medium text-action-primary">
+              {success}
+            </p>
+          ) : null}
+          <div className="mt-9 flex justify-end">
+            <Button loading={isSaving} type="submit">
+              Save changes
+            </Button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
 }
 
 export default Profile
