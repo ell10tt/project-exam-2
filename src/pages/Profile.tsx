@@ -18,7 +18,9 @@ function Profile() {
   const [avatarUrl, setAvatarUrl] = useState(profile?.avatar?.url || '')
   const [avatarAlt, setAvatarAlt] = useState(profile?.avatar?.alt || '')
   const [error, setError] = useState('')
+  const [roleError, setRoleError] = useState('')
   const [isSaving, setIsSaving] = useState(false)
+  const [isChangingRole, setIsChangingRole] = useState(false)
   const [success, setSuccess] = useState('')
 
   if (!isAuthenticated || !profile) {
@@ -75,6 +77,23 @@ function Profile() {
       setError('We could not update your avatar. Please try again.')
     } finally {
       setIsSaving(false)
+    }
+  }
+
+  async function becomeVenueManager() {
+    setRoleError('')
+    setSuccess('')
+    setIsChangingRole(true)
+
+    try {
+      await updateProfile({ venueManager: true })
+      setSuccess(
+        'Your profile is now a venue manager. You can manage venues from the navigation.',
+      )
+    } catch {
+      setRoleError('We could not switch your account type. Please try again.')
+    } finally {
+      setIsChangingRole(false)
     }
   }
 
@@ -161,6 +180,32 @@ function Profile() {
             <p className="mt-5 text-sm font-medium text-action-primary">
               {success}
             </p>
+          ) : null}
+          {!profile.venueManager ? (
+            <section className="mt-8 flex flex-col gap-4 rounded-lg bg-sand/70 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h3 className="font-semibold text-text-primary">
+                  List your own venues
+                </h3>
+                <p className="mt-1 text-sm text-text-secondary">
+                  Switch to a venue manager account to create and manage stays.
+                </p>
+                {roleError ? (
+                  <p className="mt-2 text-sm text-feedback-error">
+                    {roleError}
+                  </p>
+                ) : null}
+              </div>
+              <Button
+                className="shrink-0"
+                loading={isChangingRole}
+                onClick={() => void becomeVenueManager()}
+                type="button"
+                variant="outline"
+              >
+                Become a venue manager
+              </Button>
+            </section>
           ) : null}
           <div className="mt-9 flex justify-end">
             <Button loading={isSaving} type="submit">

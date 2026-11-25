@@ -7,7 +7,7 @@ const navigationItems = [
 ]
 
 function Header() {
-  const { isAuthenticated, logout } = useAuth()
+  const { isAuthenticated, logout, profile } = useAuth()
   const navigate = useNavigate()
 
   function handleLogout() {
@@ -40,6 +40,18 @@ function Header() {
                 </NavLink>
               </li>
             ))}
+            {profile?.venueManager ? (
+              <li>
+                <NavLink
+                  className={({ isActive }) =>
+                    `relative block py-1 transition-colors hover:text-action-primary ${isActive ? 'font-medium text-action-primary after:absolute after:-bottom-3 after:left-0 after:h-0.5 after:w-full after:bg-action-primary sm:after:-bottom-6' : ''}`
+                  }
+                  to="/manager/venues"
+                >
+                  My venues
+                </NavLink>
+              </li>
+            ) : null}
             <li>
               <a
                 className="block py-1 transition-colors hover:text-action-primary"

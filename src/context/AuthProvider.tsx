@@ -5,7 +5,9 @@ import type { Profile, UpdateProfileInput } from '../types'
 import { AuthContext, type AuthContextValue } from './authContext'
 
 function AuthProvider({ children }: { children: ReactNode }) {
-  const [profile, setProfile] = useState<Profile | null>(null)
+  const [profile, setProfile] = useState<Profile | null>(() =>
+    authService.getStoredProfile(),
+  )
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -35,6 +37,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
           profile.name,
           input,
         )
+        authService.saveProfile(updatedProfile)
         setProfile(updatedProfile)
       },
     }),
