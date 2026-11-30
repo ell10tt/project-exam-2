@@ -48,12 +48,15 @@ export async function apiRequestWithMeta<T, TMeta = object>(
   })
 
   if (response.status === 204) {
-    return undefined as unknown as ApiResponse<T, TMeta>
+    return {
+      data: undefined as T,
+      meta: {} as TMeta,
+    }
   }
 
   const result = (await response.json().catch(() => null)) as
     | (ApiResponse<T, TMeta> & {
-    errors?: { message?: string }[]
+        errors?: { message?: string }[]
       })
     | null
 
