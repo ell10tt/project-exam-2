@@ -13,6 +13,7 @@ import { useAuth } from '../context/authContext'
 import { bookingService } from '../services/bookingService'
 import { venueService } from '../services/venueService'
 import type { Venue, VenueLocation, VenueMeta } from '../types'
+import { getNights, hasBookingConflict } from '../utils/booking'
 
 const amenityLabels: Array<[keyof VenueMeta, string]> = [
   ['wifi', 'Wi-Fi'],
@@ -34,15 +35,6 @@ function formatShortDate(date: string) {
     day: 'numeric',
     month: 'short',
   })
-}
-
-function getNights(checkIn: string, checkOut: string) {
-  if (!checkIn || !checkOut) return 0
-
-  const start = new Date(`${checkIn}T00:00:00`).getTime()
-  const end = new Date(`${checkOut}T00:00:00`).getTime()
-
-  return Math.max(0, Math.round((end - start) / 86_400_000))
 }
 
 function VenueDetails() {
@@ -141,19 +133,10 @@ function VenueDetails() {
   const nights = getNights(checkIn, checkOut)
   const hasValidDateRange = nights > 0
 
-  const hasBookingConflict = useMemo(() => {
-    if (!venue || !hasValidDateRange) return false
-
-    const requestedStart = new Date(`${checkIn}T00:00:00`).getTime()
-    const requestedEnd = new Date(`${checkOut}T00:00:00`).getTime()
-
-    return (venue?.bookings ?? []).some((booking) => {
-      const bookingStart = new Date(booking.dateFrom).getTime()
-      const bookingEnd = new Date(booking.dateTo).getTime()
-
-      return requestedStart < bookingEnd && requestedEnd > bookingStart
-    })
-  }, [checkIn, checkOut, hasValidDateRange, venue])
+  const hasBookingConflictForDates = useMemo(
+    () => hasBookingConflict(venue?.bookings ?? [], checkIn, checkOut),
+    [checkIn, checkOut, venue],
+  )
 
   if (isLoading) {
     return (
@@ -191,7 +174,7 @@ function VenueDetails() {
       ? 'Select dates to check availability.'
       : !hasValidDateRange
         ? 'Check-out must be after check-in.'
-        : hasBookingConflict
+        : hasBookingConflictForDates
           ? 'These dates are already booked.'
           : 'Available for your selected dates.'
   const monthLabel = calendarMonth.toLocaleDateString('en-GB', {
@@ -209,13 +192,11 @@ function VenueDetails() {
   }
 
   function isBookedDate(date: string) {
-    const dateTime = new Date(`${date}T00:00:00`).getTime()
-
     return (venue?.bookings ?? []).some((booking) => {
-      const start = new Date(booking.dateFrom).getTime()
-      const end = new Date(booking.dateTo).getTime()
-
-      return dateTime >= start && dateTime < end
+      return (
+        date >= booking.dateFrom.slice(0, 10) &&
+        date < booking.dateTo.slice(0, 10)
+      )
     })
   }
 
@@ -224,15 +205,7 @@ function VenueDetails() {
   }
 
   function hasBookedDateInRange(startDate: string, endDate: string) {
-    const start = new Date(`${startDate}T00:00:00`).getTime()
-    const end = new Date(`${endDate}T00:00:00`).getTime()
-
-    return (venue?.bookings ?? []).some((booking) => {
-      const bookingStart = new Date(booking.dateFrom).getTime()
-      const bookingEnd = new Date(booking.dateTo).getTime()
-
-      return start < bookingEnd && end > bookingStart
-    })
+    return hasBookingConflict(venue?.bookings ?? [], startDate, endDate)
   }
 
   function selectDate(date: string) {
@@ -271,7 +244,12 @@ function VenueDetails() {
       setBookingError('Log in before reserving this stay.')
       return
     }
-    if (!checkIn || !checkOut || !hasValidDateRange || hasBookingConflict) {
+    if (
+      !checkIn ||
+      !checkOut ||
+      !hasValidDateRange ||
+      hasBookingConflictForDates
+    ) {
       setBookingError('Choose an available check-in and check-out date.')
       return
     }
@@ -570,13 +548,13 @@ function VenueDetails() {
           </p>
 
           <div
-            className={`mt-5 rounded-md px-4 py-3 text-sm ${hasBookingConflict || (checkIn && checkOut && !hasValidDateRange) ? 'bg-[#fff1f1] text-feedback-error' : hasValidDateRange ? 'bg-[#edf4ef] text-action-primary' : 'bg-sand/50 text-text-secondary'}`}
+            className={`mt-5 rounded-md px-4 py-3 text-sm ${hasBookingConflictForDates || (checkIn && checkOut && !hasValidDateRange) ? 'bg-[#fff1f1] text-feedback-error' : hasValidDateRange ? 'bg-[#edf4ef] text-action-primary' : 'bg-sand/50 text-text-secondary'}`}
             role="status"
           >
             {availabilityMessage}
           </div>
 
-          {hasValidDateRange && !hasBookingConflict ? (
+          {hasValidDateRange && !hasBookingConflictForDates ? (
             <section
               aria-label="Booking summary"
               className="mt-5 border-t border-border-default pt-5 text-sm text-text-secondary"
@@ -632,7 +610,9 @@ function VenueDetails() {
           {isAuthenticated ? (
             <Button
               className="mt-6 w-full"
-              disabled={!hasValidDateRange || hasBookingConflict || isBooking}
+              disabled={
+                !hasValidDateRange || hasBookingConflictForDates || isBooking
+              }
               loading={isBooking}
               onClick={() => void reserveStay()}
             >

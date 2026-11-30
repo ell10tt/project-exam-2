@@ -14,8 +14,6 @@ function Home() {
   const [venues, setVenues] = useState<Venue[]>([])
   const [search, setSearch] = useState('')
   const [guests, setGuests] = useState('')
-  const [checkIn, setCheckIn] = useState('')
-  const [checkOut, setCheckOut] = useState('')
   const [activeSearch, setActiveSearch] = useState('')
   const [isLoading, setIsLoading] = useState(true)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
@@ -121,7 +119,7 @@ function Home() {
         </p>
 
         <form
-          className="mt-9 grid gap-4 rounded-xl border border-border-default bg-surface-card p-5 shadow-sm lg:grid-cols-[1.45fr_1fr_1fr_0.9fr_auto] lg:items-end"
+          className="mt-9 grid gap-4 rounded-xl border border-border-default bg-surface-card p-5 shadow-sm lg:grid-cols-[1.45fr_0.9fr_auto] lg:items-end"
           onSubmit={handleSearch}
         >
           <label className="grid gap-2 text-sm font-semibold text-text-primary">
@@ -131,27 +129,6 @@ function Home() {
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Where are you going?"
               value={search}
-            />
-          </label>
-          <label className="grid gap-2 text-sm font-semibold text-text-primary">
-            Check in
-            <input
-              aria-label="Check in date"
-              className="h-[46px] rounded-md border border-border-default bg-surface-card px-3 text-sm font-normal text-text-primary outline-none focus:border-action-secondary focus:ring-2 focus:ring-action-secondary/20"
-              onChange={(event) => setCheckIn(event.target.value)}
-              type="date"
-              value={checkIn}
-            />
-          </label>
-          <label className="grid gap-2 text-sm font-semibold text-text-primary">
-            Check out
-            <input
-              aria-label="Check out date"
-              className="h-[46px] rounded-md border border-border-default bg-surface-card px-3 text-sm font-normal text-text-primary outline-none focus:border-action-secondary focus:ring-2 focus:ring-action-secondary/20"
-              min={checkIn || undefined}
-              onChange={(event) => setCheckOut(event.target.value)}
-              type="date"
-              value={checkOut}
             />
           </label>
           <label className="grid gap-2 text-sm font-semibold text-text-primary">
