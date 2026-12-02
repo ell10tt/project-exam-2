@@ -100,17 +100,17 @@ function Register() {
   const accountType = form.venueManager ? 'venue manager' : 'customer'
 
   return (
-    <div className="py-14 sm:py-20">
+    <div className="py-8 sm:py-14">
       <section>
         <h1 className="font-display text-5xl text-text-primary sm:text-6xl">
           Create your account
         </h1>
-        <p className="mt-4 text-lg text-text-secondary">
+        <p className="mt-3 text-base text-text-secondary sm:mt-4 sm:text-lg">
           Choose the account that fits how you want to use Holidaze.
         </p>
       </section>
 
-      <div className="mt-12 rounded-xl border border-border-default bg-surface-card p-3 sm:p-6">
+      <div className="mt-8 rounded-xl border border-border-default bg-surface-card p-3 sm:mt-12 sm:p-6">
         <div className="grid gap-3 sm:grid-cols-2">
           <button
             aria-pressed={!form.venueManager}
@@ -133,9 +133,9 @@ function Register() {
         </div>
       </div>
 
-      <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(300px,0.7fr)]">
+      <div className="mt-8 grid gap-8 sm:mt-12 lg:grid-cols-[minmax(0,1.45fr)_minmax(300px,0.7fr)]">
         <form
-          className="rounded-xl border border-border-default bg-surface-card p-6 sm:p-12"
+          className="rounded-xl border border-border-default bg-surface-card p-7 sm:p-12"
           noValidate
           onSubmit={handleSubmit}
         >
@@ -152,7 +152,7 @@ function Register() {
             </p>
           ) : null}
 
-          <div className="mt-8 grid gap-6 sm:grid-cols-2">
+          <div className="mt-7 grid gap-5 sm:mt-8 sm:gap-6 sm:grid-cols-2">
             <Input
               autoComplete="name"
               error={errors.name}
@@ -196,7 +196,7 @@ function Register() {
             />
           </div>
 
-          <label className="mt-8 flex items-start gap-3 text-sm text-text-secondary">
+          <label className="mt-7 flex items-start gap-3 text-sm text-text-secondary sm:mt-8">
             <input
               aria-describedby={errors.acceptsTerms ? 'terms-error' : undefined}
               aria-invalid={errors.acceptsTerms ? true : undefined}
@@ -215,14 +215,14 @@ function Register() {
             </p>
           ) : null}
 
-          <Button className="mt-10 w-full" loading={isSubmitting} type="submit">
+          <Button className="mt-8 w-full sm:mt-10" loading={isSubmitting} type="submit">
             Create {accountType} account
           </Button>
         </form>
 
-        <aside className="flex min-h-80 flex-col rounded-xl bg-action-primary p-8 text-white sm:p-10">
+        <aside className="flex min-h-80 flex-col rounded-xl bg-action-primary p-7 text-white sm:p-10">
           <p className="text-sm font-medium uppercase">For venue managers</p>
-          <h2 className="mt-12 font-display text-display-h2 leading-tight">
+          <h2 className="mt-10 font-display text-display-h2 leading-tight sm:mt-12">
             Turn your place into a destination.
           </h2>
           <p className="mt-7 text-lg leading-8 text-white/85">
@@ -238,7 +238,7 @@ function Register() {
         </aside>
       </div>
 
-      <p className="mt-8 text-center text-sm text-text-secondary">
+      <p className="mt-7 text-center text-sm text-text-secondary sm:mt-8">
         Already have an account?{' '}
         <Link
           className="font-semibold text-action-primary hover:underline"

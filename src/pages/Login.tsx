@@ -68,17 +68,17 @@ function Login() {
   }
 
   return (
-    <div className="grid min-h-[calc(100vh-190px)] items-stretch gap-8 py-8 lg:grid-cols-2 lg:gap-16 lg:py-12">
-      <aside className="order-2 flex min-h-[450px] flex-col rounded-[2rem] bg-action-primary p-10 text-white lg:order-none lg:min-h-0 lg:p-16">
+    <div className="grid min-h-[calc(100vh-190px)] items-stretch gap-8 py-4 sm:gap-10 lg:grid-cols-2 lg:gap-16 lg:py-12">
+      <aside className="order-2 flex min-h-[450px] flex-col rounded-[2rem] bg-action-primary p-8 text-white sm:p-10 lg:order-none lg:min-h-0 lg:p-16">
         <span className="text-5xl">✦</span>
-        <h1 className="mt-20 max-w-md font-display text-6xl leading-[1.02] sm:text-7xl">
+        <h1 className="mt-16 max-w-md font-display text-5xl leading-[1.02] sm:mt-20 sm:text-7xl">
           A good trip starts with a great stay.
         </h1>
-        <p className="mt-12 max-w-md text-xl leading-8 text-white/85">
+        <p className="mt-10 max-w-md text-lg leading-8 text-white/85 sm:mt-12 sm:text-xl">
           Sign in to save places, manage bookings and make your next escape feel
           effortless.
         </p>
-        <p className="mt-auto pt-16 text-sm text-white/85">
+        <p className="mt-auto pt-12 text-sm text-white/85 sm:pt-16">
           Holidaze <span aria-hidden="true">/</span> Explore with intention
         </p>
       </aside>
@@ -88,7 +88,7 @@ function Login() {
           <h2 className="font-display text-5xl text-text-primary sm:text-6xl">
             Welcome back
           </h2>
-          <p className="mt-4 text-lg text-text-secondary">
+          <p className="mt-3 text-base text-text-secondary sm:mt-4 sm:text-lg">
             Sign in to your Holidaze account.
           </p>
 
@@ -109,7 +109,7 @@ function Login() {
             </p>
           ) : null}
 
-          <form className="mt-10 space-y-6" noValidate onSubmit={handleSubmit}>
+          <form className="mt-8 space-y-6 sm:mt-10" noValidate onSubmit={handleSubmit}>
             <Input
               autoComplete="email"
               error={errors.email}
@@ -138,7 +138,7 @@ function Login() {
             </Button>
           </form>
 
-          <div className="mt-10 flex flex-col gap-4 border-t border-border-default pt-8 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-8 flex flex-col gap-4 border-t border-border-default pt-6 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:pt-8">
             <p className="text-text-secondary">New to Holidaze?</p>
             <Link to="/register">
               <Button variant="outline">Create an account</Button>
