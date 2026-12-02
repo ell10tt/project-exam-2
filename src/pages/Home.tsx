@@ -105,21 +105,21 @@ function Home() {
   }
 
   return (
-    <div className="pb-10">
-      <section className="py-16 sm:py-24">
-        <p className="text-sm font-semibold tracking-wide text-sage uppercase">
+    <div className="pb-12 sm:pb-10">
+      <section className="py-12 sm:py-24">
+        <p className="text-xs font-semibold tracking-wide text-sage uppercase sm:text-sm">
           Discover · Stay · Belong
         </p>
-        <h1 className="mt-5 max-w-3xl font-display text-5xl leading-[1.04] text-text-primary sm:text-7xl">
+        <h1 className="mt-4 max-w-3xl font-display text-[2.75rem] leading-[1.04] text-text-primary sm:mt-5 sm:text-7xl">
           Find a stay that feels like a story.
         </h1>
-        <p className="mt-6 max-w-2xl text-lg leading-8 text-text-secondary">
+        <p className="mt-5 max-w-2xl text-base leading-7 text-text-secondary sm:mt-6 sm:text-lg sm:leading-8">
           Memorable places to stay, handpicked for weekends away and longer
           escapes.
         </p>
 
         <form
-          className="mt-9 grid gap-4 rounded-xl border border-border-default bg-surface-card p-5 shadow-sm lg:grid-cols-[1.45fr_0.9fr_auto] lg:items-end"
+          className="mt-8 grid gap-5 rounded-xl border border-border-default bg-surface-card p-5 shadow-sm sm:mt-9 lg:grid-cols-[1.45fr_0.9fr_auto] lg:items-end"
           onSubmit={handleSearch}
         >
           <label className="grid gap-2 text-sm font-semibold text-text-primary">
@@ -166,7 +166,10 @@ function Home() {
               A few places our guests keep coming back to.
             </p>
           </div>
-          <p className="text-sm text-text-secondary" role="status">
+          <p
+            className="hidden text-sm text-text-secondary sm:block"
+            role="status"
+          >
             {filteredVenues.length}{' '}
             {filteredVenues.length === 1 ? 'stay' : 'stays'} shown
           </p>

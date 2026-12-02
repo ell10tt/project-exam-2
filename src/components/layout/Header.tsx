@@ -31,7 +31,7 @@ function Header() {
               <li key={label}>
                 <NavLink
                   className={({ isActive }) =>
-                    `relative block py-1 transition-colors hover:text-action-primary ${isActive ? 'font-medium text-action-primary after:absolute after:-bottom-3 after:left-0 after:h-0.5 after:w-full after:bg-action-primary sm:after:-bottom-6' : ''}`
+                    `relative block rounded-xl px-4 py-4 transition-colors hover:text-action-primary sm:px-0 sm:py-1 ${isActive ? 'bg-surface-card font-medium text-action-primary sm:bg-transparent sm:after:absolute sm:after:-bottom-6 sm:after:left-0 sm:after:h-0.5 sm:after:w-full sm:after:bg-action-primary' : ''}`
                   }
                   end
                   to={to}
@@ -44,7 +44,7 @@ function Header() {
               <li>
                 <NavLink
                   className={({ isActive }) =>
-                    `relative block py-1 transition-colors hover:text-action-primary ${isActive ? 'font-medium text-action-primary after:absolute after:-bottom-3 after:left-0 after:h-0.5 after:w-full after:bg-action-primary sm:after:-bottom-6' : ''}`
+                    `relative block rounded-xl px-4 py-4 transition-colors hover:text-action-primary sm:px-0 sm:py-1 ${isActive ? 'bg-surface-card font-medium text-action-primary sm:bg-transparent sm:after:absolute sm:after:-bottom-6 sm:after:left-0 sm:after:h-0.5 sm:after:w-full sm:after:bg-action-primary' : ''}`
                   }
                   to="/manager/venues"
                 >
