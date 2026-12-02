@@ -378,7 +378,7 @@ function VenueDetails() {
       </nav>
 
       <section className="mt-7">
-        <h1 className="max-w-4xl font-display text-5xl leading-[1.04] text-text-primary sm:text-6xl">
+        <h1 className="max-w-4xl font-display text-[2.75rem] leading-[1.04] text-text-primary sm:text-6xl">
           {venue.name || 'Unnamed stay'}
         </h1>
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-base text-text-secondary">
@@ -398,12 +398,12 @@ function VenueDetails() {
         </div>
       </section>
 
-      <section className="mt-9 grid grid-cols-2 grid-rows-3 gap-3 sm:h-[475px] sm:grid-cols-4 sm:grid-rows-2">
-        {renderGalleryTile(0, 'col-span-2 row-span-2 min-h-64 sm:min-h-0')}
-        {renderGalleryTile(1, 'min-h-32 sm:min-h-0')}
-        {renderGalleryTile(2, 'min-h-32 sm:min-h-0')}
-        {renderGalleryTile(3, 'min-h-32 sm:min-h-0')}
-        {renderGalleryTile(4, 'min-h-32 sm:min-h-0')}
+      <section className="mt-9 grid h-[330px] grid-cols-4 grid-rows-[1fr_76px] gap-3 sm:h-[475px] sm:grid-rows-2">
+        {renderGalleryTile(0, 'col-span-4 min-h-0 sm:col-span-2 sm:row-span-2')}
+        {renderGalleryTile(1, 'min-h-0')}
+        {renderGalleryTile(2, 'min-h-0')}
+        {renderGalleryTile(3, 'min-h-0')}
+        {renderGalleryTile(4, 'min-h-0')}
       </section>
 
       <section className="mt-14 grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(340px,0.85fr)]">
@@ -415,7 +415,7 @@ function VenueDetails() {
             {venue.description || 'The host has not added a description yet.'}
           </p>
 
-          <ul className="mt-10 flex flex-wrap gap-x-10 gap-y-4 text-sm font-medium text-action-primary sm:text-base">
+          <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-4 text-sm font-medium text-action-primary sm:gap-x-10 sm:text-base">
             {highlights.map((item) => (
               <li key={item}>{item}</li>
             ))}
@@ -498,7 +498,7 @@ function VenueDetails() {
                 )
               })}
             </div>
-            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs text-text-secondary">
+            <div className="mt-7 hidden flex-wrap gap-x-5 gap-y-2 text-xs text-text-secondary sm:flex">
               <span className="flex items-center gap-2">
                 <span className="size-3 rounded-sm bg-action-primary" />{' '}
                 Selected
