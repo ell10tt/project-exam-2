@@ -9,6 +9,9 @@ const navigationItems = [
 function Header() {
   const { isAuthenticated, logout, profile } = useAuth()
   const navigate = useNavigate()
+  const mobileNavigationColumns = profile?.venueManager
+    ? 'grid-cols-4'
+    : 'grid-cols-3'
 
   function handleLogout() {
     logout()
@@ -17,7 +20,7 @@ function Header() {
 
   return (
     <header className="border-b border-border-default bg-surface-background">
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-5 sm:px-6">
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-5 sm:px-6">
         <NavLink className="font-display text-3xl text-action-primary" to="/">
           Holidaze
         </NavLink>
@@ -26,12 +29,14 @@ function Header() {
           aria-label="Main navigation"
           className="order-3 w-full sm:order-none sm:w-auto"
         >
-          <ul className="flex items-center justify-between gap-7 text-sm text-text-secondary sm:justify-start sm:gap-10 sm:text-base">
+          <ul
+            className={`grid ${mobileNavigationColumns} gap-1 text-sm text-text-secondary sm:flex sm:items-center sm:justify-start sm:gap-10 sm:text-base`}
+          >
             {navigationItems.map(({ label, to }) => (
               <li key={label}>
                 <NavLink
                   className={({ isActive }) =>
-                    `relative block rounded-xl px-4 py-4 transition-colors hover:text-action-primary sm:px-0 sm:py-1 ${isActive ? 'bg-surface-card font-medium text-action-primary sm:bg-transparent sm:after:absolute sm:after:-bottom-6 sm:after:left-0 sm:after:h-0.5 sm:after:w-full sm:after:bg-action-primary' : ''}`
+                    `relative flex min-h-16 items-center justify-center rounded-xl px-2 py-3 text-center leading-5 transition-colors hover:text-action-primary sm:block sm:min-h-0 sm:px-0 sm:py-1 sm:text-left ${isActive ? 'bg-surface-card font-medium text-action-primary sm:bg-transparent sm:after:absolute sm:after:-bottom-6 sm:after:left-0 sm:after:h-0.5 sm:after:w-full sm:after:bg-action-primary' : ''}`
                   }
                   end
                   to={to}
@@ -44,7 +49,7 @@ function Header() {
               <li>
                 <NavLink
                   className={({ isActive }) =>
-                    `relative block rounded-xl px-4 py-4 transition-colors hover:text-action-primary sm:px-0 sm:py-1 ${isActive ? 'bg-surface-card font-medium text-action-primary sm:bg-transparent sm:after:absolute sm:after:-bottom-6 sm:after:left-0 sm:after:h-0.5 sm:after:w-full sm:after:bg-action-primary' : ''}`
+                    `relative flex min-h-16 items-center justify-center rounded-xl px-2 py-3 text-center leading-5 transition-colors hover:text-action-primary sm:block sm:min-h-0 sm:px-0 sm:py-1 sm:text-left ${isActive ? 'bg-surface-card font-medium text-action-primary sm:bg-transparent sm:after:absolute sm:after:-bottom-6 sm:after:left-0 sm:after:h-0.5 sm:after:w-full sm:after:bg-action-primary' : ''}`
                   }
                   to="/manager/venues"
                 >
@@ -54,7 +59,7 @@ function Header() {
             ) : null}
             <li>
               <a
-                className="block py-1 transition-colors hover:text-action-primary"
+                className="flex min-h-16 items-center justify-center rounded-xl px-2 py-3 text-center leading-5 transition-colors hover:text-action-primary sm:block sm:min-h-0 sm:px-0 sm:py-1 sm:text-left"
                 href="#about"
               >
                 About

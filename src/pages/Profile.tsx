@@ -109,7 +109,7 @@ function Profile() {
       </section>
 
       <div className="mt-10 grid gap-7 lg:grid-cols-[minmax(280px,0.62fr)_minmax(0,1.5fr)]">
-        <aside className="flex min-h-80 flex-col items-center rounded-xl bg-action-primary px-6 py-8 text-center text-white sm:min-h-[440px] sm:py-12">
+        <aside className="flex min-h-[360px] flex-col items-center rounded-xl bg-action-primary px-6 py-8 text-center text-white sm:min-h-[440px] sm:py-12">
           {profile.avatar?.url ? (
             <img
               alt={profile.avatar.alt || `${profile.name}'s avatar`}
@@ -128,7 +128,7 @@ function Profile() {
           <span className="mt-5 rounded-full bg-surface-card px-4 py-1.5 text-xs font-semibold tracking-wide text-action-primary uppercase sm:mt-9">
             {profile.venueManager ? 'Venue manager' : 'Customer'}
           </span>
-          <a className="mt-auto w-full" href="#avatar-settings">
+          <a className="mt-6 w-full sm:mt-auto" href="#avatar-settings">
             <Button className="w-full" variant="secondary">
               Change avatar
             </Button>
