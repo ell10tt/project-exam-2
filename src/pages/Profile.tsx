@@ -109,21 +109,23 @@ function Profile() {
       </section>
 
       <div className="mt-10 grid gap-7 lg:grid-cols-[minmax(280px,0.62fr)_minmax(0,1.5fr)]">
-        <aside className="flex min-h-[440px] flex-col items-center rounded-xl bg-action-primary px-6 py-12 text-center text-white">
+        <aside className="flex min-h-80 flex-col items-center rounded-xl bg-action-primary px-6 py-8 text-center text-white sm:min-h-[440px] sm:py-12">
           {profile.avatar?.url ? (
             <img
               alt={profile.avatar.alt || `${profile.name}'s avatar`}
-              className="h-52 w-52 rounded-full object-cover"
+              className="h-24 w-24 rounded-full object-cover sm:h-52 sm:w-52"
               src={profile.avatar.url}
             />
           ) : (
-            <div className="flex h-52 w-52 items-center justify-center rounded-full bg-sage font-display text-6xl">
+            <div className="flex h-24 w-24 items-center justify-center rounded-full bg-sage font-display text-4xl sm:h-52 sm:w-52 sm:text-6xl">
               {getInitials(profile.name)}
             </div>
           )}
-          <h2 className="mt-10 font-display text-display-h2">{profile.name}</h2>
+          <h2 className="mt-6 font-display text-display-h2 sm:mt-10">
+            {profile.name}
+          </h2>
           <p className="mt-2 text-sm text-white/85">{profile.email}</p>
-          <span className="mt-9 rounded-full bg-surface-card px-4 py-1.5 text-xs font-semibold tracking-wide text-action-primary uppercase">
+          <span className="mt-5 rounded-full bg-surface-card px-4 py-1.5 text-xs font-semibold tracking-wide text-action-primary uppercase sm:mt-9">
             {profile.venueManager ? 'Venue manager' : 'Customer'}
           </span>
           <a className="mt-auto w-full" href="#avatar-settings">
@@ -207,8 +209,8 @@ function Profile() {
               </Button>
             </section>
           ) : null}
-          <div className="mt-9 flex justify-end">
-            <Button loading={isSaving} type="submit">
+          <div className="mt-9 flex justify-stretch sm:justify-end">
+            <Button className="w-full sm:w-auto" loading={isSaving} type="submit">
               Save changes
             </Button>
           </div>

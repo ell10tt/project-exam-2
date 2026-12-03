@@ -174,6 +174,7 @@ function VenueBookings() {
       </section>
 
       <section className="mt-8 flex flex-col gap-4 rounded-xl border border-border-default bg-surface-card p-5 lg:flex-row lg:items-center">
+        <p className="text-sm text-text-secondary">Filter:</p>
         <div className="flex gap-3">
           <button
             aria-pressed={!showAll}
@@ -202,7 +203,7 @@ function VenueBookings() {
       </section>
 
       {bookings.length ? (
-        <section className="mt-8 overflow-hidden rounded-xl border border-border-default bg-surface-card">
+        <section className="mt-8 grid gap-5 lg:block lg:overflow-hidden lg:rounded-xl lg:border lg:border-border-default lg:bg-surface-card">
           <div className="hidden grid-cols-[1.35fr_1.1fr_.65fr_.65fr_.9fr] gap-5 border-b border-border-default px-6 py-5 text-sm font-medium text-text-secondary lg:grid">
             <span>Guest</span>
             <span>Stay dates</span>
@@ -219,7 +220,7 @@ function VenueBookings() {
 
             return (
               <article
-                className="grid gap-5 border-b border-border-default px-6 py-6 last:border-b-0 lg:grid-cols-[1.35fr_1.1fr_.65fr_.65fr_.9fr] lg:items-center"
+                className="flex flex-col rounded-xl border border-border-default bg-surface-card p-5 lg:grid lg:grid-cols-[1.35fr_1.1fr_.65fr_.65fr_.9fr] lg:items-center lg:gap-5 lg:rounded-none lg:border-0 lg:border-b lg:px-6 lg:py-6 lg:last:border-b-0"
                 key={booking.id}
               >
                 <div>
@@ -230,20 +231,25 @@ function VenueBookings() {
                     {booking.customer?.email || 'Email unavailable'}
                   </p>
                 </div>
-                <p className="text-sm font-medium text-text-primary">
-                  {formatDate(booking.dateFrom)} – {formatDate(booking.dateTo)}
-                </p>
-                <p className="text-sm text-text-secondary">
-                  {booking.guests} {booking.guests === 1 ? 'guest' : 'guests'}
-                </p>
-                <p className="font-semibold text-action-primary">
-                  ${venue.price * nights}
-                </p>
                 <span
-                  className={`w-fit rounded-full px-3 py-1.5 text-xs font-medium tracking-wide uppercase ${upcoming ? 'bg-action-primary text-white' : 'bg-surface-background text-action-primary'}`}
+                  className={`mt-4 w-fit rounded-full px-3 py-1.5 text-xs font-medium tracking-wide uppercase lg:col-start-5 lg:row-start-1 lg:mt-0 ${upcoming ? 'bg-action-primary text-white' : 'bg-surface-background text-action-primary'}`}
                 >
                   {upcoming ? 'Upcoming' : 'Past'}
                 </span>
+                <p className="mt-5 text-sm font-medium text-text-primary lg:col-start-2 lg:row-start-1 lg:mt-0">
+                  {formatDate(booking.dateFrom)} – {formatDate(booking.dateTo)}
+                </p>
+                <p className="mt-4 text-sm text-text-secondary lg:col-start-3 lg:row-start-1 lg:mt-0">
+                  {booking.guests} {booking.guests === 1 ? 'guest' : 'guests'}
+                </p>
+                <div className="mt-6 flex items-center justify-between gap-4 lg:col-start-4 lg:row-start-1 lg:mt-0 lg:block">
+                  <p className="font-semibold text-action-primary">
+                    ${venue.price * nights}
+                  </p>
+                  <Link className="lg:hidden" to={`/venues/${venue.id}`}>
+                    <Button variant="outline">View</Button>
+                  </Link>
+                </div>
               </article>
             )
           })}
@@ -259,12 +265,12 @@ function VenueBookings() {
         </section>
       )}
 
-      <aside className="mt-16 flex flex-col justify-between gap-5 rounded-xl bg-sand px-6 py-7 sm:flex-row sm:items-center">
+      <aside className="mt-10 flex flex-col justify-between gap-5 rounded-xl bg-sand px-6 py-7 sm:mt-16 sm:flex-row sm:items-center">
         <p className="text-text-primary">
           Availability updates automatically when guests make a booking.
         </p>
-        <Link to={`/venues/${venue.id}`}>
-          <Button className="shrink-0" variant="outline">
+        <Link className="w-full sm:w-auto" to={`/venues/${venue.id}`}>
+          <Button className="w-full shrink-0" variant="outline">
             Open calendar
           </Button>
         </Link>

@@ -35,11 +35,11 @@ function BookingCard({ booking }: { booking: Booking }) {
       {image?.url ? (
         <img
           alt={image.alt || venue?.name || ''}
-          className="h-48 w-full object-cover sm:h-full"
+          className="h-44 w-full object-cover sm:h-full"
           src={image.url}
         />
       ) : (
-        <div className="h-48 bg-sage sm:h-full" />
+        <div className="h-44 bg-sage sm:h-full" />
       )}
       <div className="flex min-h-48 flex-col p-5 sm:p-6">
         <h2 className="font-display text-display-h3 text-text-primary">
@@ -60,16 +60,18 @@ function BookingCard({ booking }: { booking: Booking }) {
           {booking.guests} {booking.guests === 1 ? 'guest' : 'guests'} ·{' '}
           {nights} {nights === 1 ? 'night' : 'nights'}
         </p>
-        {total ? (
-          <p className="mt-auto font-semibold text-action-primary">
-            ${total} total
-          </p>
-        ) : null}
-        {venue ? (
-          <span className="mt-5 font-semibold text-action-primary">
-            View details
-          </span>
-        ) : null}
+        <div className="mt-auto flex items-end justify-between gap-4 pt-5">
+          {total ? (
+            <p className="font-semibold text-action-primary">${total} total</p>
+          ) : (
+            <span />
+          )}
+          {venue ? (
+            <span className="rounded-md border border-action-primary px-4 py-2 text-sm font-semibold text-action-primary">
+              View details
+            </span>
+          ) : null}
+        </div>
       </div>
     </article>
   )
@@ -162,7 +164,7 @@ function MyBookings() {
         <p className="mt-3 max-w-xl text-lg leading-7 text-text-secondary">
           Everything coming up, in one calm place.
         </p>
-        <div className="mt-2 flex gap-4 text-xs font-medium tracking-wide uppercase">
+        <div className="mt-8 flex gap-4 text-xs font-medium tracking-wide uppercase">
           <span className="rounded-full bg-action-primary px-3 py-1.5 text-white">
             Upcoming · {upcomingBookings.length}
           </span>
@@ -231,7 +233,7 @@ function MyBookings() {
                 Contact the venue manager from the booking details page.
               </p>
             </div>
-            <Button className="shrink-0" variant="outline">
+            <Button className="w-full shrink-0 sm:w-auto" variant="outline">
               Get help
             </Button>
           </aside>

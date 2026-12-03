@@ -146,8 +146,8 @@ function MyVenues() {
             Manage your listings and keep guest details up to date.
           </p>
         </div>
-        <Link to="/manager/venues/new">
-          <Button className="min-w-52" variant="outline">
+        <Link className="w-full sm:w-auto" to="/manager/venues/new">
+          <Button className="w-full min-w-52" variant="outline">
             Create venue
           </Button>
         </Link>
@@ -163,7 +163,7 @@ function MyVenues() {
       ) : null}
 
       {!isLoading && !error ? (
-        <section className="mt-8 grid overflow-hidden rounded-xl border border-border-default bg-surface-card sm:grid-cols-2 lg:grid-cols-4">
+        <section className="mt-8 grid grid-cols-2 overflow-hidden rounded-xl border border-border-default bg-surface-card lg:grid-cols-4">
           {[
             [venues.length, 'Active venues'],
             [capacity, 'Guest capacity'],
@@ -171,7 +171,7 @@ function MyVenues() {
             [averageRating, 'Average rating'],
           ].map(([value, label]) => (
             <div
-              className="border-b border-border-default px-6 py-6 last:border-b-0 sm:nth-[2n]:border-l lg:border-r lg:border-b-0 lg:last:border-r-0"
+              className="border-b border-border-default px-5 py-6 last:border-b-0 nth-[2n]:border-l lg:border-r lg:border-b-0 lg:last:border-r-0"
               key={label}
             >
               <p className="font-display text-display-h2 text-action-primary">
@@ -230,24 +230,28 @@ function MyVenues() {
                       {venue.maxGuests}{' '}
                       {venue.maxGuests === 1 ? 'guest' : 'guests'}
                     </p>
-                    <p className="mt-8 font-semibold text-action-primary">
-                      ${venue.price} / night
-                    </p>
+                    <div className="mt-8 flex items-center justify-between gap-4">
+                      <p className="font-semibold text-action-primary">
+                        ${venue.price} / night
+                      </p>
+                      <Link to={`/venues/${venue.id}`}>
+                        <Button variant="outline">View</Button>
+                      </Link>
+                    </div>
                   </div>
                 </div>
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-4 px-1">
+                <div className="mt-4 px-1">
                   <p className="text-sm text-text-secondary">
                     {venue._count?.bookings || 0} booking records
                   </p>
-                  <div className="flex gap-3">
-                    <Link to={`/venues/${venue.id}`}>
-                      <Button variant="outline">View</Button>
-                    </Link>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     <Link to={`/manager/venues/${venue.id}/edit`}>
-                      <Button variant="outline">Edit venue</Button>
+                      <Button className="w-full" variant="outline">
+                        Edit venue
+                      </Button>
                     </Link>
                     <Button
-                      className="border-feedback-error text-feedback-error hover:bg-[#fff1f1] active:bg-[#ffe2e2]"
+                      className="w-full border-feedback-error text-feedback-error hover:bg-[#fff1f1] active:bg-[#ffe2e2]"
                       onClick={() => openDeleteDialog(venue)}
                       variant="outline"
                     >
