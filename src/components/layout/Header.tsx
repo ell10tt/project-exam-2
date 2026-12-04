@@ -10,8 +10,8 @@ function Header() {
   const { isAuthenticated, logout, profile } = useAuth()
   const navigate = useNavigate()
   const mobileNavigationColumns = profile?.venueManager
-    ? 'grid-cols-4'
-    : 'grid-cols-3'
+    ? 'grid-cols-3'
+    : 'grid-cols-2'
 
   function handleLogout() {
     logout()
@@ -57,14 +57,6 @@ function Header() {
                 </NavLink>
               </li>
             ) : null}
-            <li>
-              <a
-                className="flex min-h-16 items-center justify-center rounded-xl px-2 py-3 text-center leading-5 transition-colors hover:text-action-primary sm:block sm:min-h-0 sm:px-0 sm:py-1 sm:text-left"
-                href="#about"
-              >
-                About
-              </a>
-            </li>
           </ul>
         </nav>
 
